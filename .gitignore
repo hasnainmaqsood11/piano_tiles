@@ -1,0 +1,10 @@
+node_modules
+dist
+*.log
+.DS_Store
+.vercel
+.env*.local
+# Never commit signing material
+*.jks
+*.keystore
+keystore.properties

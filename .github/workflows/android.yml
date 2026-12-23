@@ -1,0 +1,62 @@
+name: Android APK
+
+# Builds the installable app on GitHub's servers, so no Android tools are needed locally.
+# Run it from the Actions tab, or push a tag such as v1.0.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_KEYSTORE: ${{ secrets.PIANO_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run android:sync
+
+      - name: Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: piano-tiles-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Signed release APK
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PIANO_KEYSTORE_BASE64 }}
+          PIANO_KEYSTORE_FILE: ${{ runner.temp }}/piano-tiles.keystore
+          PIANO_KEYSTORE_PASSWORD: ${{ secrets.PIANO_KEYSTORE_PASSWORD }}
+          PIANO_KEY_ALIAS: ${{ secrets.PIANO_KEY_ALIAS }}
+          PIANO_KEY_PASSWORD: ${{ secrets.PIANO_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$PIANO_KEYSTORE_FILE"
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$PIANO_KEYSTORE_FILE"
+      - uses: actions/upload-artifact@v7
+        if: env.HAS_KEYSTORE == 'true'
+        with:
+          name: piano-tiles-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
