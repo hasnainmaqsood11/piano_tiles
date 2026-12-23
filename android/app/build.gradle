@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+// One version number for the website, the app and the update check: package.json.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def versionParts = appVersion.tokenize('.').collect { it as int }
+def appVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+
 // Signing details come from android/keystore.properties on your machine, or from
 // environment variables on a build server. Neither is ever committed.
 def keystoreFile = rootProject.file('keystore.properties')
@@ -18,8 +23,8 @@ android {
         applicationId "com.hasnainmaqsood.pianotiles"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

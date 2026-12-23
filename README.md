@@ -28,22 +28,41 @@ npm run build      # production build in dist/
 
 Using your own domain? Set the environment variable `SITE_URL` (for example `https://pianotiles.example`) so link previews show the right image.
 
-## Get the Android APK
+## The Android app and its updates
 
-### Without installing anything: GitHub Actions
+### Set up once: your signing key
 
-1. Push the project to GitHub.
-2. Open **Actions > Android APK > Run workflow**.
-3. When it finishes, download **piano-tiles-debug** from the run's page. Unzip it, copy `app-debug.apk` to your phone and open it.
+Android only accepts an update signed with the same key as the installed app, so make one key and keep it forever.
 
-To get a signed release APK as well, create a keystore (below) and add these under **Settings > Secrets and variables > Actions**:
+```bash
+keytool -genkeypair -v -keystore android/piano-tiles.keystore -alias piano-tiles -keyalg RSA -keysize 2048 -validity 10000
+```
+
+In GitHub open **Settings > Secrets and variables > Actions** and add:
 
 | Secret | Value |
 | --- | --- |
 | `PIANO_KEYSTORE_BASE64` | output of `base64 -w0 android/piano-tiles.keystore` (macOS: `base64 -i android/piano-tiles.keystore`) |
 | `PIANO_KEYSTORE_PASSWORD` | your keystore password |
 | `PIANO_KEY_ALIAS` | `piano-tiles` |
-| `PIANO_KEY_PASSWORD` | your key password |
+| `PIANO_KEY_PASSWORD` | your key password (the same one, unless you set another) |
+
+Keep a backup of the keystore and password. If they are lost, installed games can never be updated again.
+
+### Send out an update
+
+1. Raise `"version"` in `package.json`, for example `1.2.0` to `1.3.0`.
+2. Write what is new, in a line or two, in `RELEASE_NOTES.md`. Players see it.
+3. Push to `main`.
+
+GitHub builds, signs and publishes the release. Every installed game then asks for the update the next time it opens, and will not start until it is installed. Phones where the game is closed check about every six hours and show a notification.
+
+Pushing without raising the version updates the website only.
+
+The first download for new players is always at:
+`https://github.com/hasnainmaqsood11/piano_tiles/releases/latest/download/piano-tiles.apk`
+
+If you later publish on Google Play, remove the `Updater` plugin and the four "In-app updates" permissions first. Play updates apps itself and does not allow this.
 
 ### On your own computer
 
@@ -85,7 +104,7 @@ cd android
 ```
 
 Without a keystore, `assembleRelease` produces `app-release-unsigned.apk`, which phones will not install.
-For Google Play, run `./gradlew bundleRelease` and upload the `.aab`. Raise `versionCode` in `android/app/build.gradle` for every update.
+For Google Play, run `./gradlew bundleRelease` and upload the `.aab`. The version comes from `package.json`.
 
 Always run `npm run android:sync` after changing the web code. Needs Android 7 or newer with an up-to-date Android System WebView.
 
@@ -94,6 +113,7 @@ Always run `npm run android:sync` after changing the web code. Needs Android 7 o
 ```
 src/
   landing/     the front page. Loads no game code until Start the Game is pressed
+  update/      the update screen shown in the Android app
   config/      your contact details
   game/        rules, modes, engine, renderer, progress, themes. The engine has no UI in it.
   audio/       piano synthesis, melodies, music and effects

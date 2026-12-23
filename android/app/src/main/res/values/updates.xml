@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Published by .github/workflows/android.yml with every release. -->
+    <string name="update_feed_url" translatable="false">https://github.com/hasnainmaqsood11/piano_tiles/releases/latest/download/version.json</string>
+    <string name="update_download_prefix" translatable="false">https://github.com/hasnainmaqsood11/piano_tiles/releases/download/</string>
+    <string name="update_channel">Game updates</string>
+    <string name="update_notification_title">New update for Piano Tiles</string>
+    <string name="update_notification_text">Version %1$s is ready. Tap to update and keep playing.</string>
+    <string name="updated_notification_title">Piano Tiles is up to date</string>
+    <string name="updated_notification_text">The new version is installed. Tap to play.</string>
+</resources>

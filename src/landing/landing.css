@@ -64,7 +64,7 @@
   color: transparent;
 }
 /* Two gradients cross-fading look like one moving, without repainting the text. */
-.landing-hero h1::before, .landing-hero h1::after { content: attr(data-text); position: absolute; inset: 0; }
+.landing-hero h1::before, .landing-hero h1::after { content: attr(data-text); content: attr(data-text) / ''; position: absolute; inset: 0; }
 .landing-hero h1::before { z-index: -1; text-shadow: 0 0 14px rgb(169 77 255 / 0.9), 0 0 54px rgb(106 60 255 / 0.9); }
 .landing-hero h1::after {
   background-image: linear-gradient(95deg, #4fe3ff, #7fa0ff 26%, #c06bff 52%, #f0d9ff 76%, #fff);

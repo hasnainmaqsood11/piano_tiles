@@ -12,6 +12,7 @@ import { GameSession } from '../game/session';
 import { isMode, type RunMode } from '../game/types';
 import { useBack } from '../hooks/useBack';
 import { goHome, navigate } from '../hooks/useRouter';
+import { updatePending } from '../update/useUpdate';
 import { dayKey } from '../utils/date';
 import { onVisibility, setImmersive } from '../utils/platform';
 import { settingsStore } from '../utils/settings';
@@ -29,7 +30,7 @@ export function Game(props: Props) {
     setImmersive(true);
     return () => setImmersive(false);
   }, []);
-  return <Run key={`${props.mode}-${props.stage?.level ?? 0}-${attempt}`} {...props} onRestart={() => setAttempt((n) => n + 1)} />;
+  return <Run key={`${props.mode}-${props.stage?.level ?? 0}-${attempt}`} {...props} onRestart={() => (updatePending() ? navigate('/menu') : setAttempt((n) => n + 1))} />;
 }
 
 function createSession(canvas: HTMLCanvasElement, { mode, stage, look }: Props, onOver: (s: RunSummary) => void) {
@@ -132,7 +133,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
   // Back: from play to pause, from results to the menu. The pause dialog handles its own.
   useBack(() => (summary ? toMenu() : pause()));
 
-  const next = stage && summary?.result.completed && stage.level < STAGES.length ? () => navigate(`/play/challenge/${stage.level + 1}`, { replace: true }) : null;
+  const next = stage && summary?.result.completed && stage.level < STAGES.length ? () => navigate(updatePending() ? '/menu' : `/play/challenge/${stage.level + 1}`, { replace: true }) : null;
 
   return (
     <div className="absolute inset-0 overflow-hidden">

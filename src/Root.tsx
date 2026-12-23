@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { installBackHandling } from './hooks/useBack';
 import { navigate, usePath } from './hooks/useRouter';
 import { Landing } from './landing/Landing';
+import { UpdateScreen } from './update/UpdateScreen';
+import { useUpdate } from './update/useUpdate';
+import { updater } from './utils/updater';
 
 /**
  * Decides between the front page and the game. The game is a separate download,
@@ -11,6 +14,7 @@ export function Root() {
   const path = usePath();
   const [Game, setGame] = useState<ComponentType | null>(null);
   const [entered, setEntered] = useState(false);
+  const update = useUpdate();
   useEffect(installBackHandling, []);
 
   const loadGame = useCallback(async () => {
@@ -19,9 +23,15 @@ export function Root() {
   }, []);
   const enter = useCallback(() => {
     setEntered(true);
+    // Asked once by Android itself: this is how a new version announces itself later.
+    void updater?.askNotifications().catch(() => {});
     // Someone who opened a link to a particular mode still ends up there.
     if (window.location.pathname === '/' || import.meta.env.VITE_ROUTER === 'memory') navigate('/menu');
   }, []);
+
+  // No playing on an old version. A run already in progress is allowed to finish first.
+  const midRun = Game !== null && entered && path.startsWith('/play/');
+  if (update && !midRun) return <UpdateScreen update={update} />;
 
   return Game && entered && path !== '/' ? <Game /> : <Landing loadGame={loadGame} onEnter={enter} />;
 }
