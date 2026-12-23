@@ -1,1 +1,1 @@
-Fixes updates on newer Android phones. Adds Check for updates in About.
+Test update: updating now works on every supported Android version.
