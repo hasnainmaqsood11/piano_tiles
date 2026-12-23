@@ -1,7 +1,7 @@
 {
   "name": "piano-tiles",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Piano Tiles — a neon arcade piano game. Developed by Hasnain Maqsood.",
   "author": "Hasnain Maqsood",
   "type": "module",

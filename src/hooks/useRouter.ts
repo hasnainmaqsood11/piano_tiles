@@ -31,7 +31,7 @@ export function navigate(path: string, { replace = false } = {}): void {
 }
 
 /** Back one screen, or to `fallback` when this was the first page opened. */
-export function goBack(fallback = '/'): void {
+export function goBack(fallback = '/menu'): void {
   if (inMemory) {
     if (memoryStack.length > 1) {
       memoryStack = memoryStack.slice(0, -1);
@@ -40,6 +40,9 @@ export function goBack(fallback = '/'): void {
   } else if (depth > 0) window.history.back();
   else navigate(fallback, { replace: true });
 }
+
+/** Back to the landing page. Leaving the game this way unmounts it completely. */
+export const goHome = () => navigate('/');
 
 export function usePath(): string {
   return useSyncExternalStore(

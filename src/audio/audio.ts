@@ -103,6 +103,17 @@ class AudioEngine {
     }
   }
 
+  /** Leaving the game: silence everything at once and stop the scheduler. */
+  shutdown(): void {
+    window.clearInterval(this.timer);
+    this.timer = undefined;
+    this.mode = 'off';
+    this.suspended = false;
+    const ctx = this.ctx;
+    this.ctx = null;
+    void ctx?.close().catch(() => {});
+  }
+
   // ---- notes ---------------------------------------------------------------
 
   private buffer(midi: number): AudioBuffer {

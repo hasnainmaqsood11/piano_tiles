@@ -6,7 +6,6 @@ import { Toaster } from './components/toast';
 import { STAGES } from './game/modes';
 import { progressStore } from './game/progress';
 import { isMode, type RunMode } from './game/types';
-import { installBackHandling } from './hooks/useBack';
 import { useApplyLook, useLook } from './hooks/useLook';
 import { navigate, usePath } from './hooks/useRouter';
 import { About } from './pages/About';
@@ -23,7 +22,7 @@ import { onVisibility } from './utils/platform';
 import { settingsStore } from './utils/settings';
 
 const PAGES: Record<string, () => React.ReactElement> = {
-  '/': Menu, '/modes': Modes, '/challenge': Challenge, '/leaderboard': Leaderboard, '/statistics': Statistics,
+  '/menu': Menu, '/modes': Modes, '/challenge': Challenge, '/leaderboard': Leaderboard, '/statistics': Statistics,
   '/settings': Settings, '/how-to-play': HowToPlay, '/about': About,
 };
 
@@ -39,17 +38,23 @@ function parseGame(path: string): { mode: RunMode; stage: number | null } | null
   return stage === undefined && (mode === 'daily' || isMode(mode)) ? { mode, stage: null } : null;
 }
 
+/** The loading screen is only needed the first time the game is opened. */
+let loadedOnce = false;
+
 export function App() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(loadedOnce);
   const path = usePath();
   const look = useLook();
   useApplyLook(look);
-  const finishSplash = useCallback(() => setReady(true), []);
-
-  useEffect(installBackHandling, []);
+  const finishSplash = useCallback(() => {
+    loadedOnce = true;
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     audio.configure(settingsStore.get());
+    // Start the Game was a real click, so sound may begin straight away.
+    audio.unlock();
     const off = settingsStore.subscribe(() => audio.configure(settingsStore.get()));
     const offVisibility = onVisibility((visible) => audio.setSuspended(!visible));
     const gestures = ['pointerdown', 'pointerup', 'keydown', 'click'] as const;
@@ -58,6 +63,7 @@ export function App() {
       off();
       offVisibility();
       gestures.forEach((g) => window.removeEventListener(g, audio.unlock, true));
+      audio.shutdown();
     };
   }, []);
 
@@ -65,7 +71,7 @@ export function App() {
   const Page = PAGES[path];
   const known = Boolean(game || Page);
   useEffect(() => {
-    if (!known) navigate(path.startsWith('/play/challenge') ? '/challenge' : '/', { replace: true });
+    if (!known) navigate(path.startsWith('/play/challenge') ? '/challenge' : '/menu', { replace: true });
   }, [known, path]);
   useEffect(() => {
     if (!game) audio.setMusic('menu');

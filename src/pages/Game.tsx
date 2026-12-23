@@ -11,7 +11,7 @@ import type { RendererOptions } from '../game/renderer';
 import { GameSession } from '../game/session';
 import { isMode, type RunMode } from '../game/types';
 import { useBack } from '../hooks/useBack';
-import { navigate } from '../hooks/useRouter';
+import { goHome, navigate } from '../hooks/useRouter';
 import { dayKey } from '../utils/date';
 import { onVisibility, setImmersive } from '../utils/platform';
 import { settingsStore } from '../utils/settings';
@@ -51,6 +51,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
   const [session, setSession] = useState<GameSession | null>(null);
   const [summary, setSummary] = useState<RunSummary | null>(null);
   const [paused, setPaused] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const initial = useRef(props);
   // The record to beat is the one that stood when the run began.
@@ -72,7 +73,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
     };
   }, []);
 
-  const toMenu = useCallback(() => navigate(stage ? '/challenge' : '/'), [stage]);
+  const toMenu = useCallback(() => navigate(stage ? '/challenge' : '/menu'), [stage]);
 
   const pause = useCallback(() => {
     if (!session) return;
@@ -85,6 +86,16 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
     setCountdown(0);
     setPaused(true);
   }, [session, toMenu]);
+
+  // One stray tap near the pause button must not end a good run, so ask mid-play.
+  const askHome = () => {
+    if (session?.engine.phase !== 'playing') {
+      goHome();
+      return;
+    }
+    session.pause();
+    setLeaving(true);
+  };
 
   // Calls, notifications, tab switches: the run waits.
   useEffect(() => {
@@ -102,6 +113,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
 
   const resume = () => {
     setPaused(false);
+    setLeaving(false);
     setCountdown(3);
   };
   useEffect(() => {
@@ -125,7 +137,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
   return (
     <div className="absolute inset-0 overflow-hidden">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" aria-label={`${modeName(mode)} board. Use the keys D, F, J and K, one for each lane.`} role="img" />
-      {session && !summary && <Hud session={session} best={best} onPause={pause} />}
+      {session && !summary && <Hud session={session} best={best} onPause={pause} onHome={askHome} />}
 
       <AnimatePresence>
         {countdown > 0 && (
@@ -141,6 +153,15 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
             {countdown}
           </motion.div>
         )}
+        {leaving && !paused && (
+          <Dialog key="leave" title="Back to home?" onClose={resume}>
+            <p className="mt-2 text-soft">This run ends here. Your {session?.engine.score.toLocaleString()} points are saved.</p>
+            <div className="mt-5 grid gap-3">
+              <TileButton data-autofocus className="min-h-14 text-lg" onClick={resume} note={4}>Keep playing</TileButton>
+              <GhostButton onClick={goHome} note={0}>Back to home</GhostButton>
+            </div>
+          </Dialog>
+        )}
         {paused && (
           <Dialog key="pause" title="Paused" onClose={resume}>
             <p className="mt-1 text-soft">{modeName(mode)}, {session?.engine.score.toLocaleString()} points</p>
@@ -151,12 +172,13 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
               )}
               <GhostButton note={2} onClick={onRestart}>Restart</GhostButton>
               <GhostButton note={0} onClick={toMenu}>{stage ? 'Back to stages' : 'Main menu'}</GhostButton>
+              <GhostButton note={0} onClick={goHome}>Back to home</GhostButton>
             </div>
           </Dialog>
         )}
       </AnimatePresence>
 
-      {summary && <Results summary={summary} onAgain={onRestart} onNext={next} onMenu={() => navigate('/')} />}
+      {summary && <Results summary={summary} onAgain={onRestart} onNext={next} onMenu={() => navigate('/menu')} onHome={goHome} />}
     </div>
   );
 }

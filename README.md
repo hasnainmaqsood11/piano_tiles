@@ -5,6 +5,10 @@ A neon arcade piano game for the web and Android, from one codebase.
 
 React, TypeScript, Vite, Tailwind CSS, Framer Motion, HTML5 Canvas, Web Audio and Capacitor 8.
 
+## Your contact links
+
+Open `src/config/contact.ts` and fill in your email, WhatsApp number, GitHub and Instagram. Each button on the landing page appears once its value is filled in, and stays hidden while it is empty.
+
 ## Run it
 
 Needs Node 22 or newer.
@@ -89,6 +93,8 @@ Always run `npm run android:sync` after changing the web code. Needs Android 7 o
 
 ```
 src/
+  landing/     the front page. Loads no game code until Start the Game is pressed
+  config/      your contact details
   game/        rules, modes, engine, renderer, progress, themes. The engine has no UI in it.
   audio/       piano synthesis, melodies, music and effects
   components/  buttons, dialogs, HUD, results

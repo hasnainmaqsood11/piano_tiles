@@ -1,15 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, CalendarCheck, CircleHelp, Info, Layers, Pencil, Settings as Cog, Trophy, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarCheck, CircleHelp, House, Info, Layers, Pencil, Settings as Cog, Trophy, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { IvoryButton, TileButton } from '../components/buttons';
+import { IconButton, IvoryButton, TileButton } from '../components/buttons';
 import { NameDialog } from '../components/NameDialog';
 import { Meter } from '../components/fields';
 import { dailyChallenge, describeObjective, modeName } from '../game/modes';
 import { bestScore, currentStreak, levelProgress, progressStore } from '../game/progress';
 import { useBack } from '../hooks/useBack';
-import { navigate } from '../hooks/useRouter';
+import { goHome, navigate } from '../hooks/useRouter';
 import { dayKey } from '../utils/date';
-import { minimizeApp } from '../utils/platform';
 import { settingsStore } from '../utils/settings';
 import { useStore } from '../utils/store';
 
@@ -26,7 +25,7 @@ export function Menu() {
   const progress = useStore(progressStore);
   const settings = useStore(settingsStore);
   const [naming, setNaming] = useState(false);
-  useBack(minimizeApp);
+  useBack(goHome);
 
   const level = levelProgress(progress.xp);
   const today = dayKey();
@@ -48,11 +47,13 @@ export function Menu() {
       style={{ padding: 'calc(var(--top) + 14px) calc(var(--right) + 16px) calc(var(--bottom) + 18px) calc(var(--left) + 16px)' }}
     >
       <div className="menu-grid mx-auto min-h-full w-full max-w-md">
+        <div className="menu-player flex items-center gap-2.5">
+        <IconButton label="Back to home" onClick={goHome} note={0}><House size={21} /></IconButton>
         <button
           type="button"
           onClick={() => setNaming(true)}
           aria-label={`${settings.playerName}, level ${level.level}. Change your name`}
-          className="menu-player panel flex w-full items-center gap-3 p-2.5 pr-4 text-left"
+          className="panel flex min-w-0 flex-1 items-center gap-3 p-2.5 pr-4 text-left"
         >
           <span className="grid size-12 shrink-0 place-items-center rounded-xl font-neon text-xl text-white" style={{ background: 'linear-gradient(var(--tile-far), var(--tile-near))', boxShadow: 'inset 0 -4px 0 var(--edge)' }}>
             {level.level}
@@ -66,6 +67,7 @@ export function Menu() {
             <span className="mt-2 block"><Meter ratio={level.ratio} label="Progress to next level" /></span>
           </span>
         </button>
+        </div>
 
         <div className="menu-hero flex flex-col items-center justify-center py-5 text-center">
           <h1 className="neon neon-title text-[clamp(3.4rem,17vw,5rem)] leading-[0.92] text-white">Piano Tiles</h1>

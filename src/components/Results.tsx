@@ -1,5 +1,5 @@
 import { animate, motion, useReducedMotion } from 'framer-motion';
-import { Award, Home, Palette, RotateCcw, Share2, TrendingUp } from 'lucide-react';
+import { Award, House, LayoutGrid, Palette, RotateCcw, Share2, TrendingUp } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { modeName, STAGES } from '../game/modes';
 import { levelProgress, progressStore, type RunSummary } from '../game/progress';
@@ -31,8 +31,8 @@ function CountUp({ to }: { to: number }) {
   return <span ref={ref} className="tabular" aria-label={to.toLocaleString()}>0</span>;
 }
 
-export function Results({ summary, onAgain, onNext, onMenu }: {
-  summary: RunSummary; onAgain: () => void; onNext: (() => void) | null; onMenu: () => void;
+export function Results({ summary, onAgain, onNext, onMenu, onHome }: {
+  summary: RunSummary; onAgain: () => void; onNext: (() => void) | null; onMenu: () => void; onHome: () => void;
 }) {
   const r = summary.result;
   const level = levelProgress(progressStore.get().xp);
@@ -117,9 +117,10 @@ export function Results({ summary, onAgain, onNext, onMenu }: {
         </TileButton>
         <div className={`mt-3 grid gap-2 ${onNext ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {onNext && <GhostButton className="bg-panel px-2!" onClick={onAgain} note={2}><RotateCcw size={18} />Replay</GhostButton>}
-          <GhostButton className="bg-panel px-2!" onClick={onMenu} note={3}><Home size={18} />{onNext ? 'Menu' : 'Main menu'}</GhostButton>
+          <GhostButton className="bg-panel px-2!" onClick={onMenu} note={3}><LayoutGrid size={18} />{onNext ? 'Menu' : 'Main menu'}</GhostButton>
           <GhostButton className="bg-panel px-2!" onClick={share} note={4}><Share2 size={18} />{onNext ? 'Share' : 'Share score'}</GhostButton>
         </div>
+        <GhostButton className="mt-2 w-full bg-panel" onClick={onHome} note={0}><House size={18} />Back to home</GhostButton>
       </section>
     </motion.div>
   );

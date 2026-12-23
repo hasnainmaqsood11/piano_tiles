@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Heart, Pause } from 'lucide-react';
+import { Heart, House, Pause } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import type { GameSession } from '../game/session';
 import { describeLimits, describeObjective } from '../game/modes';
@@ -8,7 +8,7 @@ import { IconButton } from './buttons';
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 
 /** Subscribes to the session on its own, so a score change re-renders this and nothing else. */
-export function Hud({ session, best, onPause }: { session: GameSession; best: number; onPause: () => void }) {
+export function Hud({ session, best, onPause, onHome }: { session: GameSession; best: number; onPause: () => void; onHome: () => void }) {
   const hud = useSyncExternalStore(session.subscribe, session.getHud);
   const { rules } = session.engine;
   const o = rules.objective;
@@ -56,7 +56,10 @@ export function Hud({ session, best, onPause }: { session: GameSession; best: nu
           )}
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          <IconButton label="Back to home" onClick={onHome} disabled={hud.phase !== 'playing' && hud.phase !== 'ready'} className="pointer-events-auto border-white/40! bg-[#0b0a2a]/55! text-white!">
+            <House size={20} />
+          </IconButton>
           <IconButton label="Pause" onClick={onPause} disabled={hud.phase !== 'playing' && hud.phase !== 'ready'} className="pointer-events-auto border-white/40! bg-[#0b0a2a]/55! text-white!">
             <Pause size={20} fill="currentColor" />
           </IconButton>
