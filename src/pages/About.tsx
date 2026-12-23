@@ -1,5 +1,30 @@
+import { useState } from 'react';
+import { GhostButton } from '../components/buttons';
 import { Page, Section } from '../components/Page';
 import { SONGS } from '../audio/songs';
+import { checkForUpdate } from '../update/useUpdate';
+import { updater } from '../utils/updater';
+
+/** Android app only. If there is an update, the update screen takes over by itself. */
+function UpdateCheck() {
+  const [state, setState] = useState<'idle' | 'checking' | 'update' | 'current' | 'failed'>('idle');
+  const text = { idle: '', checking: 'Checking', update: 'Update found', current: 'You have the latest version', failed: 'Could not check. Look at your internet connection and try again.' }[state];
+  return (
+    <div className="mt-4 text-center">
+      <GhostButton
+        className="mx-auto bg-panel"
+        disabled={state === 'checking'}
+        onClick={() => {
+          setState('checking');
+          void checkForUpdate().then(setState);
+        }}
+      >
+        Check for updates
+      </GhostButton>
+      <p role="status" className="mt-2 min-h-6 text-sm text-soft">{text}</p>
+    </div>
+  );
+}
 
 export function About() {
   return (
@@ -25,6 +50,7 @@ export function About() {
         </div>
       </Section>
       <p className="text-center text-sm text-soft">Version {__APP_VERSION__}</p>
+      {updater && <UpdateCheck />}
     </Page>
   );
 }

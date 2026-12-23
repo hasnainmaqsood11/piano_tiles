@@ -1,1 +1,1 @@
-Test update: the game can now update itself.
+Fixes updates on newer Android phones. Adds Check for updates in About.

@@ -4,7 +4,7 @@ import { isNative } from './platform';
 export interface Update { versionCode: number; version: string; apk: string; size: number; notes?: string }
 
 interface UpdaterPlugin {
-  check(options: { network: boolean }): Promise<{ update?: Update }>;
+  check(options: { network: boolean }): Promise<{ update?: Update; error?: string }>;
   canInstall(): Promise<{ allowed: boolean }>;
   openInstallSettings(): Promise<void>;
   askNotifications(): Promise<void>;

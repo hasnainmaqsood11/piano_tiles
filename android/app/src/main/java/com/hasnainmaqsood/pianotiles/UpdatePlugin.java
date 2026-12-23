@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -39,8 +40,14 @@ public class UpdatePlugin extends Plugin {
     @Override
     public void load() {
         active = this;
-        Updates.schedule(getContext());
-        Updates.clearNotification(getContext());
+        // If this throws, Capacitor drops the whole plugin, and with it the update screen.
+        // Losing only the background check is far better.
+        try {
+            Updates.schedule(getContext());
+            Updates.clearNotification(getContext());
+        } catch (RuntimeException e) {
+            Logger.error("Background update check is unavailable", e);
+        }
     }
 
     @Override
@@ -49,7 +56,7 @@ public class UpdatePlugin extends Plugin {
         worker.shutdownNow();
     }
 
-    /** { update: {...} } when a newer version exists, {} otherwise. */
+    /** { update } when a newer version exists, { error } when the check could not reach the server. */
     @PluginMethod
     public void check(PluginCall call) {
         boolean network = call.getBoolean("network", true);
@@ -57,6 +64,7 @@ public class UpdatePlugin extends Plugin {
             JSObject result = new JSObject();
             JSONObject latest = Updates.newer(getContext(), network);
             if (latest != null) result.put("update", latest);
+            if (network && Updates.lastError != null) result.put("error", Updates.lastError);
             call.resolve(result);
         });
     }

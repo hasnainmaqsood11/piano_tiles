@@ -30,6 +30,9 @@ final class Updates {
     private static final int JOB = 1;
     private static final long EVERY_SIX_HOURS = 6 * 60 * 60 * 1000L;
 
+    /** Why the last online check failed, or null if it worked. */
+    static volatile String lastError;
+
     private Updates() {}
 
     static long installedCode(Context context) {
@@ -57,8 +60,10 @@ final class Updates {
                 JSONObject latest = new JSONObject(body);
                 requireValid(context, latest);
                 prefs.edit().putString("latest", latest.toString()).apply();
+                lastError = null;
             } catch (IOException | JSONException e) {
                 // No connection, or nothing released yet: fall back to what is known.
+                lastError = String.valueOf(e.getMessage());
             }
         }
         try {
