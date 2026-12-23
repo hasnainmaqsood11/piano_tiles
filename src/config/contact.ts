@@ -7,9 +7,9 @@
 export const contact = {
   name: 'Hasnain Maqsood',
   /** For example 'you@example.com' */
-  email: '',
+  email: 'khanhussnain532@gmail.com',
   /** Country code first, for example '+92 300 1234567' */
-  whatsapp: '',
+  whatsapp: '+92 335 0157649',
   /** Username only */
   github: 'hasnainmaqsood11',
   /** Username only */
