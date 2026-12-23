@@ -236,4 +236,3 @@ export function currentStreak(p: Progress, now = new Date()): number {
 }
 
 export const overallAccuracy = (p: Progress) => (p.tiles + p.mistakes === 0 ? 0 : p.tiles / (p.tiles + p.mistakes));
-export const bestScore = (p: Progress) => Math.max(...MODE_IDS.map((id) => p.modes[id].best));

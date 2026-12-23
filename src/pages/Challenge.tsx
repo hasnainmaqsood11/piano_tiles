@@ -9,7 +9,7 @@ import { useStore } from '../utils/store';
 export function Challenge() {
   const { stageCleared } = useStore(progressStore);
   return (
-    <Page title="Challenge">
+    <Page title="Challenge" parent="/modes">
       <p className="mb-4 text-soft">Clear a stage to open the next one. Game speed is fixed here, whatever your difficulty setting.</p>
       <ol className="flex flex-col gap-2">
         {STAGES.map((s) => {

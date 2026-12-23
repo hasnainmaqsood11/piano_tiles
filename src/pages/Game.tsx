@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/audio';
+import { resolveSong } from '../audio/choice';
+import { ownTrackStore } from '../audio/ownTrack';
 import { GhostButton, TileButton } from '../components/buttons';
 import { Dialog } from '../components/Dialog';
 import { Hud } from '../components/Hud';
@@ -30,17 +32,18 @@ export function Game(props: Props) {
     setImmersive(true);
     return () => setImmersive(false);
   }, []);
-  return <Run key={`${props.mode}-${props.stage?.level ?? 0}-${attempt}`} {...props} onRestart={() => (updatePending() ? navigate('/menu') : setAttempt((n) => n + 1))} />;
+  return <Run key={`${props.mode}-${props.stage?.level ?? 0}-${attempt}`} {...props} onRestart={() => (updatePending() ? navigate('/menu', { replace: true }) : setAttempt((n) => n + 1))} />;
 }
 
 function createSession(canvas: HTMLCanvasElement, { mode, stage, look }: Props, onOver: (s: RunSummary) => void) {
-  const { difficulty, playerName } = settingsStore.get();
+  const { difficulty, playerName, songId } = settingsStore.get();
   const daily = mode === 'daily' ? dailyChallenge(dayKey()) : undefined;
   const fixed = mode === 'daily' || mode === 'challenge';
   return new GameSession(canvas, {
     rules: buildRules(mode, difficulty, Math.floor(Math.random() * 2 ** 31), { stage: stage ?? undefined, daily }),
     difficulty: fixed ? 'normal' : difficulty,
     challengeLevel: stage?.level ?? null,
+    music: resolveSong(songId, ownTrackStore.get()),
     look,
     onOver: (result) => onOver(recordRun(result, playerName)),
   });
@@ -74,7 +77,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
     };
   }, []);
 
-  const toMenu = useCallback(() => navigate(stage ? '/challenge' : '/menu'), [stage]);
+  const toMenu = useCallback(() => navigate(stage ? '/challenge' : '/menu', { replace: true }), [stage]);
 
   const pause = useCallback(() => {
     if (!session) return;
@@ -179,7 +182,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
         )}
       </AnimatePresence>
 
-      {summary && <Results summary={summary} onAgain={onRestart} onNext={next} onMenu={() => navigate('/menu')} onHome={goHome} />}
+      {summary && <Results summary={summary} onAgain={onRestart} onNext={next} onMenu={() => navigate('/menu', { replace: true })} onHome={goHome} />}
     </div>
   );
 }

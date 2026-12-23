@@ -28,7 +28,7 @@
   --panel: rgb(16 13 54 / 0.8);
   --panel-solid: #15123f;
   --line: rgb(255 255 255 / 0.17);
-  --scrim: rgb(11 10 42 / 0.76);
+  --scrim: rgb(11 10 42 / 0.87);
   --menu-scrim: rgb(11 10 42 / 0.34);
   --accent-ink: var(--accent);
   --danger: #ff8fa9;
@@ -46,7 +46,7 @@
   --panel: rgb(255 255 255 / 0.88);
   --panel-solid: #ffffff;
   --line: rgb(23 20 61 / 0.14);
-  --scrim: rgb(246 243 255 / 0.82);
+  --scrim: rgb(246 243 255 / 0.9);
   --menu-scrim: rgb(255 255 255 / 0.36);
   --accent-ink: var(--accent-dark, #5a1fb8);
   --danger: #b3123f;
@@ -166,15 +166,68 @@ input[type='range']:disabled { opacity: 0.45; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* Menu: one column on phones held upright, two when the screen is short and wide. */
-.menu-grid { display: flex; flex-direction: column; }
-.menu-hero { flex: 1; }
-@media (max-height: 560px) and (min-width: 600px) {
-  .menu-grid {
-    display: grid; max-width: 860px; gap: 12px 28px;
-    grid-template: 'player rest' auto 'hero rest' 1fr / 1fr 1fr;
-  }
-  .menu-player { grid-area: player; }
-  .menu-hero { grid-area: hero; padding: 0; }
-  .menu-rest { grid-area: rest; justify-content: center; }
+/* ---- layout ---------------------------------------------------------------- */
+
+/* Set by the app shell: room taken by the tab bar, below on phones, at the side on short screens. */
+.shell { --bar-b: 0px; --bar-l: 0px; }
+.shell.has-tabs { --bar-b: calc(66px + var(--bottom)); }
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--top) var(--right) max(var(--bar-b), var(--bottom)) calc(var(--left) + var(--bar-l));
+  background: var(--scrim);
 }
+.page-width { width: 100%; max-width: 640px; margin-inline: auto; padding-inline: 16px; }
+
+.tabbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  height: calc(66px + var(--bottom));
+  padding: 0 calc(var(--right) + 6px) var(--bottom) calc(var(--left) + 6px);
+  border-top: 1px solid var(--line);
+  background: var(--panel-solid);
+}
+.tabbar button {
+  display: flex;
+  max-width: 132px;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.tabbar button:focus-visible { outline-offset: -4px; }
+/* The open tab is a struck key: dark face, lit front edge. */
+.tabbar-key { display: grid; width: 52px; height: 30px; place-items: center; border-radius: 8px 8px 4px 4px; transition: background-color 0.15s; }
+.tabbar [aria-current] { color: var(--ink); }
+.tabbar [aria-current] .tabbar-key { color: #fff; background: linear-gradient(var(--tile-far), var(--tile-near)); box-shadow: inset 0 -3px 0 var(--edge), 0 4px 16px -3px var(--edge); }
+
+.home { overflow: hidden auto; background: var(--menu-scrim); }
+.home-grid { display: flex; min-height: 100%; flex-direction: column; gap: 12px; padding-block: 14px 16px; }
+.home-hero { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding-block: 12px; text-align: center; }
+
+@media (max-height: 560px) and (min-width: 600px) {
+  .shell.has-tabs { --bar-b: 0px; --bar-l: 84px; }
+  .tabbar { inset: 0 auto 0 0; width: calc(84px + var(--left)); height: auto; flex-direction: column; padding: calc(var(--top) + 4px) 0 var(--bottom) var(--left); border-top: 0; border-right: 1px solid var(--line); }
+  .tabbar button { max-width: none; max-height: 76px; }
+  .home .page-width { max-width: 860px; }
+  .home-grid { display: grid; gap: 12px 28px; grid-template: 'player setup' auto 'hero setup' 1fr / 1fr 1fr; }
+  .home-player { grid-area: player; }
+  .home-hero { grid-area: hero; padding: 0; }
+  .home-setup { grid-area: setup; align-self: center; }
+}
+
+/* A list of rows that each lead somewhere or can be chosen. */
+.rows { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.rows > * + * { border-top: 1px solid var(--line); }
+.row { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 14px; padding: 10px 16px; text-align: left; transition: background-color 0.15s; }
+.row-icon { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 9px 9px 5px 5px; color: #fff; background: linear-gradient(var(--tile-far), var(--tile-near)); box-shadow: inset 0 -3px 0 var(--edge); }

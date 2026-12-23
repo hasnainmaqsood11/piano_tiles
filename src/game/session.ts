@@ -1,5 +1,5 @@
 import { audio } from '../audio/audio';
-import { SONGS, type Song } from '../audio/songs';
+import type { Choice } from '../audio/choice';
 import { vibrate } from '../utils/platform';
 import { GameEngine, type EngineEvent } from './engine';
 import { BoardRenderer, type RendererOptions } from './renderer';
@@ -18,6 +18,7 @@ export interface SessionOptions {
   difficulty: Difficulty;
   challengeLevel: number | null;
   look: RendererOptions;
+  music: Choice;
   onOver: (result: RunResult) => void;
 }
 
@@ -27,7 +28,7 @@ export interface SessionOptions {
  */
 export class GameSession {
   readonly engine: GameEngine;
-  readonly song: Song;
+  readonly songTitle: string;
   private renderer: BoardRenderer;
   private frame = 0;
   private last = 0;
@@ -41,9 +42,9 @@ export class GameSession {
     this.engine.onEvent = this.onEngineEvent;
     this.renderer = new BoardRenderer(canvas, options.look);
     this.hud = this.engine.hud();
-    this.song = SONGS[options.rules.seed % SONGS.length];
-    audio.startSong(this.song);
+    this.songTitle = options.music.title;
     audio.setMusic('off');
+    audio.startSong(options.music.song, options.music.own);
     this.observer = new ResizeObserver(() => {
       if (this.renderer.resize()) this.renderer.render(this.engine, 0);
     });

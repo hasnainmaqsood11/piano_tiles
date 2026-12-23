@@ -1,1 +1,1 @@
-Test update: updating now works on every supported Android version.
+Choose your song, add your own music, and find everything faster in the new layout.

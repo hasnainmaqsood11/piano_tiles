@@ -1,4 +1,5 @@
 import type { Settings } from '../utils/settings';
+import { ownPlayer } from './ownTrack';
 import { renderPiano, SAMPLE_RATE } from './synth';
 import { SONGS, type Song } from './songs';
 
@@ -27,6 +28,10 @@ class AudioEngine {
   private tempo = 92;
   private song: Song = SONGS[0];
   private noteIndex = 0;
+  /** The player's own file is playing, so the game keeps its piano out of the way. */
+  private own = false;
+  private previewTimer: number | undefined;
+  private previewEnd: (() => void) | null = null;
 
   /** Computes every note the game uses, reporting real progress to the splash screen. */
   async prepare(onProgress: (ratio: number) => void): Promise<void> {
@@ -85,8 +90,10 @@ class AudioEngine {
   }
 
   private applySettings(): void {
-    if (!this.ctx || !this.settings) return;
+    if (!this.settings) return;
     const s = this.settings;
+    ownPlayer.volume = s.music ? s.musicVolume : 0;
+    if (!this.ctx) return;
     const t = this.ctx.currentTime;
     this.effects.gain.setTargetAtTime(s.sound ? s.soundVolume : 0, t, 0.02);
     this.music.gain.setTargetAtTime(s.music ? s.musicVolume : 0, t, 0.08);
@@ -95,6 +102,10 @@ class AudioEngine {
   /** App in the background: stop the audio thread as well as the sound. */
   setSuspended(suspended: boolean): void {
     this.suspended = suspended;
+    if (suspended) {
+      this.stopPreview();
+      ownPlayer.pause();
+    }
     if (!this.ctx) return;
     if (suspended) void this.ctx.suspend().catch(() => {});
     else {
@@ -105,6 +116,9 @@ class AudioEngine {
 
   /** Leaving the game: silence everything at once and stop the scheduler. */
   shutdown(): void {
+    this.stopPreview();
+    ownPlayer.pause();
+    this.own = false;
     window.clearInterval(this.timer);
     this.timer = undefined;
     this.mode = 'off';
@@ -142,13 +156,57 @@ class AudioEngine {
     src.start(when);
   }
 
-  startSong(song: Song): void {
+  startSong(song: Song, own = false): void {
+    this.stopPreview();
     this.song = song;
+    this.own = own;
     this.noteIndex = 0;
+    if (own) ownPlayer.currentTime = 0;
+  }
+
+  // ---- previews ------------------------------------------------------------
+
+  /** Plays a taste of a song on the Songs page. `onEnd` runs however it stops. */
+  preview(song: Song | 'own', onEnd: () => void): void {
+    this.stopPreview();
+    this.setMusic('off');
+    this.previewEnd = onEnd;
+    if (song === 'own') {
+      ownPlayer.currentTime = 0;
+      void ownPlayer.play().catch(() => this.stopPreview());
+      this.previewTimer = window.setTimeout(() => this.stopPreview(), 20_000);
+      return;
+    }
+    let i = 0;
+    const next = () => {
+      if (i >= 32) {
+        this.stopPreview();
+        return;
+      }
+      if (i % 8 === 0) this.play(song.root, 0.3, this.effects);
+      this.play(song.notes[i % song.notes.length], 0.6, this.effects);
+      i++;
+      this.previewTimer = window.setTimeout(next, 300);
+    };
+    next();
+  }
+
+  stopPreview(): void {
+    if (!this.previewEnd) return;
+    window.clearTimeout(this.previewTimer);
+    ownPlayer.pause();
+    const end = this.previewEnd;
+    this.previewEnd = null;
+    this.setMusic('menu');
+    end();
   }
 
   /** The next note of the melody, placed where the tile was. */
   tile(lane: number, long: boolean): void {
+    if (this.own) {
+      this.tick(this.ctx?.currentTime ?? 0, this.effects, 0.5);
+      return;
+    }
     const midi = this.song.notes[this.noteIndex++ % this.song.notes.length];
     const pan = (lane - 1.5) * 0.28;
     this.play(midi, 0.72, this.effects, 0, pan);
@@ -156,6 +214,7 @@ class AudioEngine {
   }
 
   holdComplete(): void {
+    if (this.own) return;
     const t = this.ctx?.currentTime ?? 0;
     this.play(this.song.root + 24, 0.22, this.effects, t);
     this.play(this.song.root + 31, 0.2, this.effects, t + 0.05);
@@ -221,6 +280,11 @@ class AudioEngine {
   setMusic(mode: MusicMode): void {
     if (this.mode === mode) return;
     this.mode = mode;
+    if (this.own) {
+      if (mode === 'game') void ownPlayer.play().catch(() => {});
+      else ownPlayer.pause();
+    }
+    if (mode === 'menu') this.own = false;
     this.step = 0;
     this.nextStep = 0;
   }
@@ -244,7 +308,7 @@ class AudioEngine {
     if (this.nextStep < ctx.currentTime) this.nextStep = ctx.currentTime + 0.06;
     while (this.nextStep < ctx.currentTime + 0.14) {
       if (this.mode === 'menu') this.menuStep(this.nextStep);
-      else this.gameStep(this.nextStep);
+      else if (!this.own) this.gameStep(this.nextStep);
       this.step++;
       this.nextStep += this.mode === 'menu' ? 60 / 84 / 2 : 60 / this.tempo / 2;
     }
@@ -282,8 +346,9 @@ class AudioEngine {
     osc.stop(t + 0.22);
   }
 
-  private tick(t: number): void {
-    const ctx = this.ctx!;
+  private tick(t: number, out = this.music, volume = 0.12): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
     if (!this.hat) {
       this.hat = ctx.createBuffer(1, 1800, 44100);
       const d = this.hat.getChannelData(0);
@@ -297,8 +362,8 @@ class AudioEngine {
     const src = ctx.createBufferSource();
     src.buffer = this.hat;
     const gain = ctx.createGain();
-    gain.gain.value = 0.12;
-    src.connect(gain).connect(this.music);
+    gain.gain.value = volume;
+    src.connect(gain).connect(out);
     src.onended = () => gain.disconnect();
     src.start(t);
   }

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { TileButton } from '../components/buttons';
 import { Segmented } from '../components/fields';
-import { Page } from '../components/Page';
 import { DIFFICULTY_INFO, modeName, MODES } from '../game/modes';
 import { progressStore } from '../game/progress';
 import type { ModeId } from '../game/types';
@@ -10,13 +9,13 @@ import { settingsStore } from '../utils/settings';
 import { useStore } from '../utils/store';
 import { openMode } from './Modes';
 
-export function Leaderboard() {
+export function LeaderboardPanel() {
   const { leaderboard } = useStore(progressStore);
   const [mode, setMode] = useState<ModeId>(settingsStore.get().lastMode);
   const rows = leaderboard[mode];
   return (
-    <Page title="Leaderboard">
-      <p className="mb-3 text-soft">The ten best runs on this device. Scores stay here and are not compared online.</p>
+    <>
+      <p className="mb-3 text-soft">The ten best runs on this device. Scores are not compared online.</p>
       <Segmented label="Mode" options={MODES.map((m) => ({ id: m.id, name: m.name }))} value={mode} onChange={setMode} />
       {rows.length === 0 ? (
         <div className="panel mt-4 p-6 text-center">
@@ -40,6 +39,6 @@ export function Leaderboard() {
           ))}
         </ol>
       )}
-    </Page>
+    </>
   );
 }

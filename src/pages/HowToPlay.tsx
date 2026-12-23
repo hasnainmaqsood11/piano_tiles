@@ -30,7 +30,7 @@ const TILES = [
 
 export function HowToPlay() {
   return (
-    <Page title="How to play">
+    <Page title="How to play" parent="/settings">
       <Section title="Tiles">
         <ul className="flex flex-col gap-2">
           {TILES.map((t) => (

@@ -129,6 +129,6 @@ scripts/       make_brand.py redraws every icon from one drawing
 
 - Change speeds, stages and daily goals in `src/game/modes.ts`.
 - Change colours in `src/game/themes.ts`.
-- Add a melody in `src/audio/songs.ts`.
+- Add a melody in `src/audio/songs.ts`. It appears on the Songs page by itself. Only add music you have the rights to.
 
 Scores, progress and settings are stored only on the player's device. The leaderboard is local and labelled that way.

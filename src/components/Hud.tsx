@@ -70,7 +70,7 @@ export function Hud({ session, best, onPause, onHome }: { session: GameSession; 
         <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-2 px-6 text-center text-white" style={{ bottom: 'calc(var(--bottom) + 20px)' }}>
           {o && <p className="rounded-full bg-[#0b0a2a]/85 px-4 py-2 font-semibold">{describeObjective(o)}, {describeLimits(rules)}</p>}
           <p className="rounded-full bg-[#0b0a2a]/85 px-4 py-2 text-sm">
-            {session.song.title}{finePointer && <span className="ml-3 font-semibold">Keys D F J K</span>}
+            {session.songTitle}{finePointer && <span className="ml-3 font-semibold">Keys D F J K</span>}
           </p>
         </div>
       )}

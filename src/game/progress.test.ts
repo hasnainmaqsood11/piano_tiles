@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { describeChoice, resolveSong } from '../audio/choice';
 import { SONGS } from '../audio/songs';
 import { renderPiano } from '../audio/synth';
 import { applyRun, BOARD_SIZE, currentStreak, emptyProgress, levelFromXp, reviveProgress, xpForLevel } from './progress';
@@ -65,6 +66,15 @@ describe('progress', () => {
 });
 
 describe('audio', () => {
+  it('plays the chosen song, and falls back when it is gone', () => {
+    const own = { name: 'Mine', seconds: 60 };
+    expect(new Set(SONGS.map((s) => s.id)).size).toBe(SONGS.length);
+    expect(resolveSong('canon-in-d', null)).toMatchObject({ title: 'Canon in D', own: false });
+    expect(resolveSong('own', own)).toMatchObject({ title: 'Mine', own: true });
+    for (const id of ['own', 'random', 'deleted-song']) expect(resolveSong(id, null, 0.999)).toMatchObject({ song: SONGS.at(-1), own: false });
+    expect(describeChoice('own', null)).toBe('Surprise me');
+  });
+
   it('every song parses into the playable range', () => {
     for (const s of SONGS) for (const n of s.notes) expect(n >= 48 && n <= 91).toBe(true);
   });

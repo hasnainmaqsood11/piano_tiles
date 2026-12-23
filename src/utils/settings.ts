@@ -13,6 +13,8 @@ export interface Settings {
   playerName: string;
   /** What the big Play button starts. */
   lastMode: ModeId;
+  /** A song id, 'random', or 'own' for the player's own file. */
+  songId: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   themeId: 'dusk',
   playerName: 'Player',
   lastMode: 'classic',
+  songId: 'random',
 };
 
 export const MAX_NAME = 16;
@@ -48,6 +51,7 @@ export const settingsStore = createStore<Settings>('piano-tiles/settings', (save
     themeId: typeof s.themeId === 'string' ? s.themeId : d.themeId,
     playerName: typeof s.playerName === 'string' ? cleanName(s.playerName) : d.playerName,
     lastMode: isMode(s.lastMode) ? s.lastMode : d.lastMode,
+    songId: typeof s.songId === 'string' ? s.songId : d.songId,
   };
 });
 

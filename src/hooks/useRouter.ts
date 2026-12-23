@@ -8,15 +8,11 @@ import { isNative } from '../utils/platform';
 const inMemory = import.meta.env.VITE_ROUTER === 'memory';
 const listeners = new Set<() => void>();
 let memoryStack = ['/'];
-let depth = 0;
 
 const notify = () => listeners.forEach((fn) => fn());
 const current = () => (inMemory ? memoryStack[memoryStack.length - 1] : window.location.pathname);
 
-window.addEventListener('popstate', () => {
-  depth = Math.max(0, depth - 1);
-  notify();
-});
+window.addEventListener('popstate', notify);
 
 export function navigate(path: string, { replace = false } = {}): void {
   if (path === current()) return;
@@ -26,20 +22,8 @@ export function navigate(path: string, { replace = false } = {}): void {
     window.history.replaceState(null, '', path);
   } else {
     window.history.pushState(null, '', path);
-    depth++;
   }
   notify();
-}
-
-/** Back one screen, or to `fallback` when this was the first page opened. */
-export function goBack(fallback = '/menu'): void {
-  if (inMemory) {
-    if (memoryStack.length > 1) {
-      memoryStack = memoryStack.slice(0, -1);
-      notify();
-    } else navigate(fallback, { replace: true });
-  } else if (depth > 0) window.history.back();
-  else navigate(fallback, { replace: true });
 }
 
 /**

@@ -107,7 +107,7 @@ export function Results({ summary, onAgain, onNext, onMenu, onHome }: {
           <Meter ratio={level.ratio} label="Progress to next level" />
           <ul className="mt-2.5 flex flex-col gap-1.5 text-sm font-semibold empty:hidden">
             {summary.levelAfter > summary.levelBefore && <li className="flex items-center gap-2"><TrendingUp size={17} className="text-accent-ink" />You reached level {summary.levelAfter}</li>}
-            {summary.newThemes.map((t) => <li key={t} className="flex items-center gap-2"><Palette size={17} className="text-accent-ink" />{t} theme unlocked, in Settings</li>)}
+            {summary.newThemes.map((t) => <li key={t} className="flex items-center gap-2"><Palette size={17} className="text-accent-ink" />{t} theme unlocked, see Appearance</li>)}
             {summary.newAchievements.map((a) => <li key={a.id} className="flex items-center gap-2"><Award size={17} className="text-accent-ink" />{a.name}: {a.detail}</li>)}
           </ul>
         </div>

@@ -28,7 +28,7 @@ function UpdateCheck() {
 
 export function About() {
   return (
-    <Page title="About">
+    <Page title="About" parent="/settings">
       <div className="key px-6 pt-10 pb-7 text-center">
         <p className="neon text-5xl leading-none">Piano Tiles</p>
         <p className="mt-6 text-white/85">A game by</p>
@@ -37,16 +37,16 @@ export function About() {
       </div>
       <Section title="The game" className="mt-9">
         <div className="panel p-4 text-soft">
-          <p>Five modes, twenty stages and a new challenge every day, on a runway of neon. Every tile you tap plays the next note of a real piece of music.</p>
+          <p>Five modes, twenty stages and a new challenge every day, on a runway of neon. Every tile you tap plays the next note of the song you chose.</p>
           <p className="mt-3">Once it has loaded, it plays without a connection. Scores, progress and settings are kept only on this device, and nothing is sent anywhere.</p>
         </div>
       </Section>
       <Section title="The music">
         <div className="panel p-4">
           <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {SONGS.map((s) => <li key={s.title}><span className="font-semibold">{s.title}</span> <span className="text-soft">{s.composer}</span></li>)}
+            {SONGS.map((s) => <li key={s.id}><span className="font-semibold">{s.title}</span> <span className="text-soft">{s.composer}</span></li>)}
           </ul>
-          <p className="mt-3 text-sm text-soft">All in the public domain, played on a piano synthesised by the game itself.</p>
+          <p className="mt-3 text-sm text-soft">The originals were written for this game. The classics are in the public domain. All are played on a piano synthesised by the game itself.</p>
         </div>
       </Section>
       <p className="text-center text-sm text-soft">Version {__APP_VERSION__}</p>

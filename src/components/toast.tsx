@@ -25,7 +25,7 @@ export function Toaster() {
     () => message,
   );
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4" style={{ bottom: 'calc(var(--bottom) + 24px)' }}>
+    <div role="status" className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4" style={{ bottom: 'calc(var(--bottom) + 84px)' }}>
       <AnimatePresence>
         {current && (
           <motion.div

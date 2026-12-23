@@ -20,11 +20,6 @@ export function TileButton({ className = '', ...props }: Props) {
   return <button {...withNote(props)} className={`key px-5 font-semibold disabled:opacity-45 ${className}`} />;
 }
 
-/** A white piano key. */
-export function IvoryButton({ className = '', ...props }: Props) {
-  return <button {...withNote(props)} className={`ivory ${className}`} />;
-}
-
 /** Quiet secondary action. */
 export function GhostButton({ className = '', ...props }: Props) {
   return (
