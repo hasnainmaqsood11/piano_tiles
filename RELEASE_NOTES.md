@@ -1,1 +1,1 @@
-Opens straight into the game, and now updates itself.
+Test update: the game can now update itself.
