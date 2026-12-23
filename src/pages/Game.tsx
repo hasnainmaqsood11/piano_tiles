@@ -14,7 +14,7 @@ import { useBack } from '../hooks/useBack';
 import { goHome, navigate } from '../hooks/useRouter';
 import { updatePending } from '../update/useUpdate';
 import { dayKey } from '../utils/date';
-import { onVisibility, setImmersive } from '../utils/platform';
+import { isNative, onVisibility, setImmersive } from '../utils/platform';
 import { settingsStore } from '../utils/settings';
 
 interface Props {
@@ -173,7 +173,7 @@ function Run({ onRestart, ...props }: Props & { onRestart: () => void }) {
               )}
               <GhostButton note={2} onClick={onRestart}>Restart</GhostButton>
               <GhostButton note={0} onClick={toMenu}>{stage ? 'Back to stages' : 'Main menu'}</GhostButton>
-              <GhostButton note={0} onClick={goHome}>Back to home</GhostButton>
+              {!isNative && <GhostButton note={0} onClick={goHome}>Back to home</GhostButton>}
             </div>
           </Dialog>
         )}

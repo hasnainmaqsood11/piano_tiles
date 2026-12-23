@@ -9,6 +9,7 @@ import { bestScore, currentStreak, levelProgress, progressStore } from '../game/
 import { useBack } from '../hooks/useBack';
 import { goHome, navigate } from '../hooks/useRouter';
 import { dayKey } from '../utils/date';
+import { isNative, minimizeApp } from '../utils/platform';
 import { settingsStore } from '../utils/settings';
 import { useStore } from '../utils/store';
 
@@ -25,7 +26,8 @@ export function Menu() {
   const progress = useStore(progressStore);
   const settings = useStore(settingsStore);
   const [naming, setNaming] = useState(false);
-  useBack(goHome);
+  // Nothing lies behind the menu in the Android app, so back leaves the app.
+  useBack(isNative ? minimizeApp : goHome);
 
   const level = levelProgress(progress.xp);
   const today = dayKey();
@@ -48,7 +50,7 @@ export function Menu() {
     >
       <div className="menu-grid mx-auto min-h-full w-full max-w-md">
         <div className="menu-player flex items-center gap-2.5">
-        <IconButton label="Back to home" onClick={goHome} note={0}><House size={21} /></IconButton>
+        {!isNative && <IconButton label="Back to home" onClick={goHome} note={0}><House size={21} /></IconButton>}
         <button
           type="button"
           onClick={() => setNaming(true)}

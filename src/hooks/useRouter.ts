@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isNative } from '../utils/platform';
 
 /**
  * A minimal path router. Builds made with VITE_ROUTER=memory keep the route in
@@ -41,8 +42,11 @@ export function goBack(fallback = '/menu'): void {
   else navigate(fallback, { replace: true });
 }
 
-/** Back to the landing page. Leaving the game this way unmounts it completely. */
-export const goHome = () => navigate('/');
+/**
+ * Home is the landing page on the web, where leaving unmounts the game completely.
+ * The Android app has no landing page: there, home is the menu.
+ */
+export const goHome = () => navigate(isNative ? '/menu' : '/');
 
 export function usePath(): string {
   return useSyncExternalStore(

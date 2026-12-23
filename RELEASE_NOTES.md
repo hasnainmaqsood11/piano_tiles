@@ -1,1 +1,1 @@
-New animated home page, and the game now updates itself.
+Opens straight into the game, and now updates itself.

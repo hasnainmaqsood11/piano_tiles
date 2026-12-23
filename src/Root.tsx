@@ -4,10 +4,11 @@ import { navigate, usePath } from './hooks/useRouter';
 import { Landing } from './landing/Landing';
 import { UpdateScreen } from './update/UpdateScreen';
 import { useUpdate } from './update/useUpdate';
+import { isNative } from './utils/platform';
 import { updater } from './utils/updater';
 
 /**
- * Decides between the front page and the game. The game is a separate download,
+ * On the web, decides between the front page and the game. The game is a separate download,
  * fetched when the player presses start, and fully unmounted on the way home.
  */
 export function Root() {
@@ -16,6 +17,20 @@ export function Root() {
   const [entered, setEntered] = useState(false);
   const update = useUpdate();
   useEffect(installBackHandling, []);
+
+  // The Android app is the game itself, so it opens straight into it.
+  useEffect(() => {
+    if (!isNative) return;
+    navigate('/menu', { replace: true });
+    import('./App').then(
+      ({ App }) => {
+        setGame(() => App);
+        setEntered(true);
+        void updater?.askNotifications().catch(() => {});
+      },
+      (error) => setGame(() => { throw error; }),
+    );
+  }, []);
 
   const loadGame = useCallback(async () => {
     const { App } = await import('./App');
@@ -33,5 +48,6 @@ export function Root() {
   const midRun = Game !== null && entered && path.startsWith('/play/');
   if (update && !midRun) return <UpdateScreen update={update} />;
 
+  if (isNative) return Game ? <Game /> : null;
   return Game && entered && path !== '/' ? <Game /> : <Landing loadGame={loadGame} onEnter={enter} />;
 }

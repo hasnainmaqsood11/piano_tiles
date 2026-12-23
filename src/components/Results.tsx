@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { modeName, STAGES } from '../game/modes';
 import { levelProgress, progressStore, type RunSummary } from '../game/progress';
 import type { RunResult } from '../game/types';
-import { shareText } from '../utils/platform';
+import { isNative, shareText } from '../utils/platform';
 import { GhostButton, TileButton } from './buttons';
 import { Meter } from './fields';
 import { toast } from './toast';
@@ -120,7 +120,7 @@ export function Results({ summary, onAgain, onNext, onMenu, onHome }: {
           <GhostButton className="bg-panel px-2!" onClick={onMenu} note={3}><LayoutGrid size={18} />{onNext ? 'Menu' : 'Main menu'}</GhostButton>
           <GhostButton className="bg-panel px-2!" onClick={share} note={4}><Share2 size={18} />{onNext ? 'Share' : 'Share score'}</GhostButton>
         </div>
-        <GhostButton className="mt-2 w-full bg-panel" onClick={onHome} note={0}><House size={18} />Back to home</GhostButton>
+        {!isNative && <GhostButton className="mt-2 w-full bg-panel" onClick={onHome} note={0}><House size={18} />Back to home</GhostButton>}
       </section>
     </motion.div>
   );
